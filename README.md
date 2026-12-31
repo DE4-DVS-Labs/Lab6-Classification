@@ -1,7 +1,11 @@
 # Lab 6 - Feature Matching and Classification
-*_Peter Cheung, version 1.2, 5 March 2026_*
+*_Peter Cheung, version 1.3 for 2027_*
 
-This laboratory session is designed to support the contents of Lectures 10 and 11 of the module.  
+This laboratory session is designed to support the contents of Lectures 9 and 10 of the module.
+
+You need these Matlab toolboxes: Image Processing, Computer Vision (Tasks 3 to 6) and Deep Learning (Task 7).  Please install them **before** the session, together with the support packages listed in Task 7, because the downloads are large.
+
+>**Before you start**: make the main folder of this lab (the one that contains the folders _assets_ and _matlab_) the Current Folder in Matlab.  All the commands below read images from _assets_, so they only work from there.  If you save a script in the _matlab_ folder and Matlab asks what to do when you run it, choose **Add to Path**, not **Change Folder**.
 
 ## Task 1: Image resizing
 
@@ -9,9 +13,9 @@ The following image is the famous painting by van Gogh called 'Cafe Terrace at N
 
 <p align="center"> <img src="assets/cafe_van_gogh.jpg" /> </p>
 
->Write a Matlab program to read this file and build the image pyramid by resize the image by a factor of 1/2, 1/4, 1/8, 1/16 and 1/32 by drop every other rows and columns.  Then display all six images as a montage of size [2 3]. 
+>Write a Matlab program to read this file and build the image pyramid by resizing the image by a factor of 1/2, 1/4, 1/8, 1/16 and 1/32. Do this by dropping every other row and column, again and again.  Then display all six images as a montage of size [2 3]. 
 
-To drop every other rows and columns in an image, you can use this Matlab syntax: (start: increment: end) to slice the matrix.  Try this Matlab command:
+To drop every other row and column in an image, you can use this Matlab syntax: (start: increment: end) to slice the matrix.  A colour image has three dimensions, so use _f(1:2:end, 1:2:end, :)_.  Try this Matlab command:
 
 ```
 1:2:10
@@ -20,11 +24,11 @@ To drop every other rows and columns in an image, you can use this Matlab syntax
 The first command returns the values: 1, 3, 5, 7 and 9.
 The second command returns the values: 1, 4, 7, 10.
 
-Matlab provides a proper image resizign function **_imresize(I, scale)_** where I is the input image and scale is the factor to resize.  So 0.5 means the image is reduced by a factor of 2. This function first filter the image by a lowpass filter (Gaussian) that removes the high frequency components before subsampling by skipping pixels.  This prevents aliasing and the introdduction of artifacts.
+Matlab provides a proper image resizing function **_imresize(I, scale)_** where I is the input image and scale is the factor to resize.  So 0.5 means the image is reduced by a factor of 2. When it makes an image smaller, this function also applies a lowpass filter, which removes the high frequency components.  This prevents aliasing and the introduction of artifacts.  (By default it uses bicubic interpolation with antialiasing.  In Lecture 9 we used a Gaussian filter for the same purpose.)
 
 >Repeat the above exercise by adding code to properly resize the image with the **_imresize_** function.
 
-Compare the results from the two approach to subsampling.
+Compare the results from the two approaches to subsampling.
 
 ## Task 2: Pattern Matching with Normalized Cross Correlation
 
@@ -35,16 +39,16 @@ The following code will compute the NCC function and plot it as a 3D plot:
 ```
 clear all; close all;
 f = imread('assets/salvador_grayscale.tif');
-w = imread('assets/template2.tif');
+w = imread('assets/template1.tif');
 c = normxcorr2(w, f);
 figure(1)
 surf(c)
 shading interp
 ```
 
->Try this code and explore the NCC plot between the template and the image.  You should be able manually locate the position of the template from the plot. This will be the location where the normalized cross correlation value = 1.0, i.e. an exact match.
+>Try this code and explore the NCC plot between the template and the image.  You should be able to locate the position of the template from the plot. This will be the location where the normalized cross correlation value = 1.0, i.e. an exact match.
 
-Now we want to detect the peak location automatically. This is achieve with:
+Now we want to detect the peak location automatically. This is achieved with:
 
 ```
 [ypeak, xpeak] = find(c==max(c(:)));
@@ -64,7 +68,7 @@ It is clear that NCC can only match a template to an image if the match is exact
 
 ## Task 3: SIFT Feature Detection
 
-Let us now try to apply the SIFT detector provided by Matlab through the function **_detectSIFTFeastures( )_** on the Dali painting that we used in task 1.
+Let us now try to apply the SIFT detector provided by Matlab through the function **_detectSIFTFeatures( )_** on the Dali painting that we used in Task 2.
 
 ```
 clear all; close all;
@@ -82,11 +86,11 @@ You may want to consult this [Matlab page](https://uk.mathworks.com/help/vision/
 
 >Find the SIFT points for the image **_'cafe_van_gogh.jpg'_**.
 >
-> Explore  other methods of feature detection provided by Matlab provided in their toolboxes.
+> Explore other methods of feature detection provided by Matlab in its toolboxes.
 
-## Task 4: SIFT matching
+## Task 4: SIFT features at two scales
 
-We will now use SIFT features from two different scales of the same van Gogh painting to see how well SIFT manage to match the features that are of different scales (or sizes).
+We will now use SIFT features from two different scales of the same van Gogh painting to see how well SIFT manages to match the features that are of different scales (or sizes).
 
 Run the following Matlab script:
 
@@ -111,14 +115,14 @@ plot(bestFeatures2);
 hold off;
 ```
 
-The code above finds the _Nbest_ features using SIFT in each iage and overlay the features as cicles onto the image.
+The code above finds the _Nbest_ features using SIFT in each image and overlays the features as circles onto the image.
 
 >How successful do you think SIFT has managed to detect features for these two images (one is a quarter of the size of the other)?  What conclusions can you make?
 
 
-## Task 4: SIFT matching - scale and rotation invariance
+## Task 5: SIFT matching - scale and rotation invariance
 
-The arrays *_points1_* and *_points2_* contains the interest points in the two images.  We now want to match the best *_Nbest_* points between the two sets. This is achieved as below:
+The arrays *_points1_* and *_points2_* contain the interest points in the two images.  We now want to match the points between the two sets. This is achieved as below:
 
 ```
 [features1, valid_points1] = extractFeatures(f1, points1);
@@ -142,38 +146,43 @@ with:
 ```
 [features1, valid_points1] = extractFeatures(f1, bestFeatures1);
 ```
-Comment on the results.
+Now only the best *_Nbest_* points of the first image are used.  Comment on the results.
 
 >Next, rotate the smaller image by 20 degrees using the Matlab function **_imrotate( )_** and show that indeed SIFT is rotation invariant.
 
-## Task 5: SIFT vs SURF
+## Task 6: SIFT vs SURF
 
 In addition to SIFT, there are other subsequently developed methods to detect features. These include:
 * SURF
 * KAZE
 * BRISK
+
 and others.  You will find these methods listed [here](https://uk.mathworks.com/help/vision/ug/local-feature-detection-and-extraction.html).
 
-Let us now try to match two images from a video sequence of motorway traffic wtih cars moving bewteen frames.  The two still images are stored as *_'traffic_1.jpg'_* and *_'traffic_2.jpg'_*.  
+Let us now try to match two images from a video sequence of motorway traffic with cars moving between frames.  The two still images are stored as *_'assets/traffic_1.jpg'_* and *_'assets/traffic_2.jpg'_*.  
 
->Use the same program in Task 4 to find the matching points between these two frames using SIFT.   Comment on the results.
+>Use the same program as in Tasks 4 and 5 to find the matching points between these two frames using SIFT.   Comment on the results.
 >
->Now change the algorithm from SIFT to SURF, and see what the differences in the results.
+>Now change the algorithm from SIFT to SURF, and see what the differences are in the results.  (Use _detectSURFFeatures_.)
+>
+>Most of the matched points do not move at all.  Why?  How could you keep only the points that belong to moving cars?  (_Hint_: compare _matchedPoints1.Location_ with _matchedPoints2.Location_.)
 
-What you have just done is to apply SIFT and SURF feature detection to perform object tracking between successive frames in a video.
+What you have just done is to apply SIFT and SURF feature detection to find how points move between successive frames in a video.  This is the first step of object tracking.
 
 
-## Task 6: Image recognition using neural networks
+## Task 7: Image recognition using neural networks
 
-This task requires you to install a number of packages on Matlab beyond what you already have on your system.  You will be using either your laptop camera or, if you use an iPhone, use the camera on the iPhone.  For this task, you will need to install the camera support package for your machine (either Mac or PC).  You will also need to install the specific neural network model (e.g. AlexNet) onto your machines.
+This task requires you to install a number of packages on Matlab beyond what you already have on your system.  You will be using either your laptop camera or, if you use an iPhone, use the camera on the iPhone.  For this task, you will need to install the camera support package for your machine (either Mac or PC).  You will also need to install the specific neural network model (e.g. GoogLeNet or AlexNet) onto your machine.  To do both, use the **Add-Ons** button in Matlab.
+
+If the camera does not work, you can still do this task with a photo: replace the _snapshot_ line with _I = imread('assets/sunflower.jpg')_, and leave out the two _camera_ lines.  With GoogLeNet, look carefully at the answer for this photo.  Sunflower is not one of the 1000 classes that this network has learned, so it has to choose another class.  What does it choose, and how confident is it?  What does this tell you about a high score?
 
 Enter the following:
 ```
-% Lab 6 Task 6 
+% Lab 6 Task 7
 % Object recognition using webcam and various neural network models
 
 camera = webcam;                            % create camera object for webcam
-net = google;                               % change this for other networks
+net = googlenet;                            % change this for other networks
 inputSize = net.Layers(1).InputSize(1:2);   % find neural network input size
 figure 
 I = snapshot(camera);      
@@ -183,11 +192,21 @@ tic;                                        % mark start time
 [label, score] = classify(net,f);           % classify f with neural network net
 toc                                         % report elapsed time
 title({char(label), num2str(max(score),2)}); % label object
+clear camera                                % release the webcam
 ```
 
-> Use the webcam to try to recognize different objects.  Also try to find the accuracy and speed of recogniture for different networks.
+>**If you have Matlab R2024a or later**, MathWorks recommends newer functions.  Replace the _net = ..._ line and the _classify_ line with these:
+```
+[net, classNames] = imagePretrainedNetwork("googlenet");
+scores = predict(net, single(f));
+[label, score] = scores2label(scores, classNames);
+```
+
+> Use the webcam to try to recognize different objects.  Also compare the accuracy and speed of recognition for different networks.  The number in the title is how **confident** the network is.  It is not the accuracy.  To estimate the accuracy, show the network at least 10 objects and count how many it gets right.
 >
-> Modify this code so that you capture and recognize object in a continous loop.
+> Show it something that is not one of its 1000 classes, such as your own hand.  What does it say, and how confident is it?
+>
+> Modify this code so that you capture and recognize objects in a continuous loop.
 
 You may also want to read and explore these online documents that accompany Matlab:
 

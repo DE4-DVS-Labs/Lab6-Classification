@@ -1,5 +1,5 @@
 % Lab 6 Task 1 - Solutions
-% This Matlab script firstly decimate the image by a factor of 2
+% This Matlab script first decimates the image by a factor of 2
 % .. to form a multiresolution pyramid by two methods discussed 
 % .. in the lecture 
 clear all; close all;
@@ -20,12 +20,12 @@ f_1 = imresize(f0, 0.5);
 f_2 = imresize(f_1, 0.5);
 f_3 = imresize(f_2, 0.5);
 f_4 = imresize(f_3, 0.5);
-f_5 = imresize(f4, 0.5);
+f_5 = imresize(f_4, 0.5);
 figure(2)
 montage({f0,f_1,f_2,f_3,f_4,f_5},'Size',[2 3]);
 title('Correct way of subsampling', 'FontSize', 14);
 
-% Compare original with level 4 image
+% Compare original with the 1/8 image
 figure(3)
 imshow(f0)
 title('Original Image', 'FontSize', 14);
